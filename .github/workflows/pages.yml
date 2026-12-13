@@ -20,6 +20,20 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Discover licensed character model URLs
+        run: |
+          python - <<'PY'
+          import re, urllib.request
+          url = "https://vinish.dev/free-3d-models/people"
+          req = urllib.request.Request(url, headers={"User-Agent": "NewHorizonAssetBuilder/1.0"})
+          html = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
+          found = sorted(set(re.findall(r'https?[^"\\s<>]*models\\.vinish\\.dev[^"\\s<>]*', html)))
+          found += sorted(set(re.findall(r'[^"\\s<>]*(?:casual-man|casual-woman)[^"\\s<>]*\\.glb[^"\\s<>]*', html, re.I)))
+          print("Candidate asset links:")
+          for item in sorted(set(found)):
+              print(item[:1000])
+          print("Page bytes:", len(html))
+          PY
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site artifact
