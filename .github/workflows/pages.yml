@@ -20,19 +20,20 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Discover licensed character model URLs
+      - name: Inspect free rigged human models
         run: |
           python - <<'PY'
           import re, urllib.request
-          url = "https://vinish.dev/free-3d-models/people"
-          req = urllib.request.Request(url, headers={"User-Agent": "NewHorizonAssetBuilder/1.0"})
+          url = "https://vinish.dev/free-3d-models/casual-people"
+          req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 NewHorizon"})
           html = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
-          found = sorted(set(re.findall(r'https?[^"\\s<>]*models\\.vinish\\.dev[^"\\s<>]*', html)))
-          found += sorted(set(re.findall(r'[^"\\s<>]*(?:casual-man|casual-woman)[^"\\s<>]*\\.glb[^"\\s<>]*', html, re.I)))
-          print("Candidate asset links:")
-          for item in sorted(set(found)):
-              print(item[:1000])
-          print("Page bytes:", len(html))
+          urls = sorted(set(re.findall(r'https?://[^"\\'\\s<>]+?\\.glb(?:\\?[^"\\'\\s<>]*)?', html, re.I)))
+          print("PAGE", url, "BYTES", len(html))
+          print("GLB URLS", len(urls))
+          for item in urls:
+              print("ASSET", item)
+          for word in ("hoodie", "tracksuit", "woman", "man"):
+              print("TERM", word, word.lower() in html.lower())
           PY
       - name: Configure Pages
         uses: actions/configure-pages@v5
